@@ -1,6 +1,7 @@
 package com.adcapricornio.excel_reports.modules.customized.kpi_general_import;
 
 import com.adcapricornio.excel_reports.common.exceptions.ExcelReportException;
+import com.adcapricornio.excel_reports.common.helpers.DateHelper;
 import com.adcapricornio.excel_reports.modules.customized.kpi_general_import.helpers.KpiGeneralImportStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -22,12 +23,11 @@ public class KpiGeneralImportReportExporter {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final int EXCEL_MAX_CELL_CHARS = 32_767;
 
-    private static final String DEFAULT_KPI_TITLE = "Reporte de KPI General Importación";
-    private static final String DEFAULT_SUMMARY_TITLE = "Resumen de KPI General Importación";
-    private static final String DEFAULT_TOTALS_LABEL = "TOTALES";
+    private static final String DEFAULT_KPI_TITLE = "Reporte de KPI General Importacion";
+    private static final String DEFAULT_SUMMARY_TITLE = "Resumen de KPI General Importacion";
+    private static final String DEFAULT_TOTALS_LABEL = "PROMEDIO";
     private static final String DEFAULT_DISPATCH_TOTAL_LABEL = "TOTAL OPERACIONES";
     private static final String DEFAULT_SUMMARY_TOTAL_LABEL = "TOTAL";
-    private static final String DEFAULT_DASH = "-";
 
     private static final float TITLE_ROW_HEIGHT = 32f;
     private static final float SECTION_TITLE_ROW_HEIGHT = 24f;
@@ -39,24 +39,23 @@ public class KpiGeneralImportReportExporter {
     private static final float SPACER_ROW_HEIGHT = 10f;
 
     private static final int[] KPI_COLUMN_WIDTHS = {
-            2400, 4200, 2800, 2800, 2600, 3400, 6800, 6200, 5600, 4200,
-            4000, 6400, 4200, 4600, 4200, 4200, 4200, 4200, 4800, 4800,
+            2400,
+            7200, 6800, 6200, 5600, 4200, 4000, 6400, 4200, 4600, 4200, 4200, 4200, 4200, 4200, 4800, 4800,
             4600, 3600, 8400, 4800, 7400, 2800, 4600, 2800, 4600, 2800,
             2600, 4200, 2800, 4200, 2800, 4200, 2800, 4200, 6400, 2800
     };
 
     private static final int[] SUMMARY_COLUMN_WIDTHS = {
             1100, 3400, 5800, 3600, 4000, 1400, 1400, 3200, 12800, 1400,
-            3600, 4200, 4800, 4000, 1100
+            1400, 3600, 4200, 4800, 4000
     };
 
     private static final String[] KPI_HEADERS = {
-            "ITEM", "FECHA TARJA", "ADUANA", "REGIMEN", "AÑO",
-            "NRO ORDEN", "REFERENCIA", "MERCANCIA", "TIPO DESPACHO", "TIPO CARGA",
-            "CONTENEDOR", "NAVE", "FECHA LLEGADA", "FECHA TERMINO DESCARGA", "FECHA VOLANTE",
-            "FECHA PREVIO", "FECHA SENASA", "FECHA AFORO", "FECHA MAXIMA DE ALMACENAJE", "FECHA LIMITE DE SOBREESTADIA",
-            "FECHA REGULARIZACIÓN", "CANTIDAD SERIE", "ALMACEN", "FECHA DOCUMENTO COMPLETO", "NRO. DAM",
-            "KPI 01", "FECHA NUMERACIÓN", "KPI 02", "FECHA CANCELACIÓN", "KPI 03",
+            "ITEM",
+            "ORDEN SERVICIO", "REFERENCIA", "MERCANCIA", "TIPO DESPACHO", "TIPO CARGA",
+            "CONTENEDOR", "NAVE", "FECHA LLEGADA", "FECHA TERMINO DESCARGA", "FECHA TARJA", "FECHA VOLANTE", "FECHA PREVIO", "FECHA SENASA", "FECHA AFORO", "FECHA MAXIMA ALMACENAJE", "FECHA LIMITE SOBREESTADIA",
+            "FECHA REGULARIZACION", "CANTIDAD SERIE", "ALMACEN", "FECHA DOCUMENTO COMPLETO", "NRO. DAM",
+            "KPI 01", "FECHA NUMERACION", "KPI 02", "FECHA CANCELACION", "KPI 03",
             "CANAL", "FECHA LEVANTE", "KPI 04", "FECHA RETIRO", "KPI 05",
             "FECHA ENTREGA", "KPI 06", "FECHA FACTURA", "SITUACIÓN ACTUAL", "KPI 07"
     };
@@ -125,7 +124,7 @@ public class KpiGeneralImportReportExporter {
             Row row = sheet.createRow(currentRow);
             row.setHeightInPoints(CARD_ROW_HEIGHT);
 
-            setMergedStyledCell(sheet, row, 0, 2, safeString(filter.getKey()), styles.getFilterKeyStyle());
+            setMergedStyledCell(sheet, row, 0, 2, safeString(filter.getKey()) + ":", styles.getFilterKeyStyle());
             CellStyle valueStyle = filter.isDateValue() ? styles.getFilterDateValueStyle() : styles.getFilterTextValueStyle();
             setMergedStyledCell(sheet, row, 3, 7, safeString(filter.getValue()), valueStyle);
             currentRow++;
@@ -134,10 +133,10 @@ public class KpiGeneralImportReportExporter {
         // Creation date inside the same card
         Row creationRow = sheet.createRow(currentRow);
         creationRow.setHeightInPoints(CARD_ROW_HEIGHT);
-        setMergedStyledCell(sheet, creationRow, 0, 2, "Fecha de Creación", styles.getFilterKeyStyle());
+        setMergedStyledCell(sheet, creationRow, 0, 2, "Fecha de Creación :", styles.getFilterKeyStyle());
         String creationDate = (data.getCreationDate() != null && !data.getCreationDate().isBlank())
                 ? data.getCreationDate()
-                : LocalDate.now().format(DATE_FORMATTER);
+                : DateHelper.currentDateTime();
         setMergedStyledCell(sheet, creationRow, 3, 7, creationDate, styles.getFilterDateValueStyle());
         currentRow++;
 
@@ -157,7 +156,7 @@ public class KpiGeneralImportReportExporter {
         currentRow++;
 
         // Freeze header row for easy scrolling
-        sheet.createFreezePane(0, headerRowIndex + 1);
+        //sheet.createFreezePane(0, headerRowIndex + 1);
 
         // Detail rows with subtle zebra striping
         List<KpiGeneralImportReportInput.KpiRow> rows = safeList(data.getKpiRows());
@@ -176,45 +175,42 @@ public class KpiGeneralImportReportExporter {
 
             int itemNum = item.getItem() != null ? item.getItem() : (i + 1);
             setIntegerCell(row, 0, itemNum, centerStyle);
-            setStringCell(row, 1, item.getTallyDate(), dateStyle);
-            setStringCell(row, 2, item.getCustoms(), centerStyle);
-            setStringCell(row, 3, item.getRegimen(), centerStyle);
-            setStringCell(row, 4, item.getYear(), centerStyle);
-            setStringCell(row, 5, item.getOrderNumber(), centerStyle);
-            setStringCell(row, 6, item.getReference(), leftStyle);
-            setStringCell(row, 7, item.getMerchandise(), leftStyle);
-            setStringCell(row, 8, item.getDispatchType(), centerStyle);
-            setStringCell(row, 9, item.getCargoType(), centerStyle);
-            setStringCell(row, 10, item.getContainer(), centerStyle);
-            setStringCell(row, 11, item.getVessel(), leftStyle);
-            setStringCell(row, 12, item.getArrivalDate(), dateStyle);
-            setStringCell(row, 13, item.getDischargeEndDate(), dateStyle);
-            setStringCell(row, 14, item.getFlyerDate(), dateStyle);
-            setStringCell(row, 15, item.getPreviousDate(), dateStyle);
-            setStringCell(row, 16, item.getSenasaDate(), dateStyle);
-            setStringCell(row, 17, item.getInspectionDate(), dateStyle);
-            setStringCell(row, 18, item.getMaxStorageDate(), dateStyle);
-            setStringCell(row, 19, item.getDemurrageLimitDate(), dateStyle);
-            setStringCell(row, 20, item.getRegularizationDate(), dateStyle);
-            setIntegerOrBlankCell(row, 21, item.getSeriesQuantity(), intStyle);
-            setStringCell(row, 22, item.getWarehouse(), leftStyle);
-            setStringCell(row, 23, item.getCompleteDocumentDate(), dateStyle);
-            setStringCell(row, 24, item.getDamNumber(), centerStyle);
-            setIntegerOrBlankCell(row, 25, item.getKpi01(), kpiStyle);
-            setStringCell(row, 26, item.getNumberingDate(), dateStyle);
-            setIntegerOrBlankCell(row, 27, item.getKpi02(), kpiStyle);
-            setStringCell(row, 28, item.getCancellationDate(), dateStyle);
-            setIntegerOrBlankCell(row, 29, item.getKpi03(), kpiStyle);
-            setStringCell(row, 30, item.getChannel(), centerStyle);
-            setStringCell(row, 31, item.getReleaseDate(), dateStyle);
-            setIntegerOrBlankCell(row, 32, item.getKpi04(), kpiStyle);
-            setStringCell(row, 33, item.getWithdrawalDate(), dateStyle);
-            setIntegerOrBlankCell(row, 34, item.getKpi05(), kpiStyle);
-            setStringCell(row, 35, item.getDeliveryDate(), dateStyle);
-            setIntegerOrBlankCell(row, 36, item.getKpi06(), kpiStyle);
-            setStringCell(row, 37, item.getInvoiceDate(), dateStyle);
-            setStringCell(row, 38, item.getCurrentStatus(), leftStyle);
-            setIntegerOrBlankCell(row, 39, item.getKpi07(), kpiStyle);
+            setStringCell(row, 1, item.getCustomsCode() + "-" + item.getRegimenCode() + "-" + item.getYearOrderCreation() + "-" + item.getOrderNumber(), centerStyle);
+            setStringCell(row, 2, item.getReference(), leftStyle);
+            setStringCell(row, 3, item.getMerchandise(), leftStyle);
+            setStringCell(row, 4, item.getDispatchType(), centerStyle);
+            setStringCell(row, 5, item.getLoadType(), centerStyle);
+            setStringCell(row, 6, item.getContainer(), centerStyle);
+            setStringCell(row, 7, item.getShip(), leftStyle);
+            setStringCell(row, 8, toDateFormat(item.getArrivalDate()), dateStyle);
+            setStringCell(row, 9, toDateFormat(item.getUnloadingEndDate()), dateStyle);
+            setStringCell(row, 10, toDateFormat(item.getTallyDate()), dateStyle);
+            setStringCell(row, 11, toDateFormat(item.getDispatchSlipDate()), dateStyle);
+            setStringCell(row, 12, toDateFormat(item.getPreInspectionDate()), dateStyle);
+            setStringCell(row, 13, toDateFormat(item.getSenasaDate()), dateStyle);
+            setStringCell(row, 14, toDateFormat(item.getPhysicalInspectionDate()), dateStyle);
+            setStringCell(row, 15, toDateFormat(item.getStorageDeadline()), dateStyle);
+            setStringCell(row, 16, toDateFormat(item.getOverstayLimitDate()), dateStyle);
+            setStringCell(row, 17, toDateFormat(item.getRegularizationDate()), dateStyle);
+            setIntegerOrBlankCell(row, 18, item.getSeriesQuantity(), centerStyle);
+            setStringCell(row, 19, item.getWarehouse(), leftStyle);
+            setStringCell(row, 20, toDateFormat(item.getFullDocsDate()), dateStyle);
+            setStringCell(row, 21, item.getDamNumberDef(), centerStyle);
+            setIntegerOrBlankCell(row, 22, item.getKpi1(), kpiStyle);
+            setStringCell(row, 23, toDateFormat(item.getNumberingDate()), dateStyle);
+            setIntegerOrBlankCell(row, 24, item.getKpi2(), kpiStyle);
+            setStringCell(row, 25, toDateFormat(item.getCancellationDate()), dateStyle);
+            setIntegerOrBlankCell(row, 26, item.getKpi3(), kpiStyle);
+            setStringCell(row, 27, item.getChannel(), centerStyle);
+            setStringCell(row, 28, toDateFormat(item.getReleaseDate()), dateStyle);
+            setIntegerOrBlankCell(row, 29, item.getKpi4(), kpiStyle);
+            setStringCell(row, 30, toDateFormat(item.getWithdrawalDate()), dateStyle);
+            setIntegerOrBlankCell(row, 31, item.getKpi5(), kpiStyle);
+            setStringCell(row, 32, toDateFormat(item.getDeliveryDate()), dateStyle);
+            setIntegerOrBlankCell(row, 33, item.getKpi6(), kpiStyle);
+            setStringCell(row, 34, toDateFormat(item.getInvoiceDate()), dateStyle);
+            setStringCell(row, 35, item.getIncidence(), leftStyle);
+            setIntegerOrBlankCell(row, 36, item.getKpi7(), kpiStyle);
 
             lastDataRowIndex = currentRow;
             currentRow++;
@@ -233,31 +229,29 @@ public class KpiGeneralImportReportExporter {
             }
 
             KpiGeneralImportReportInput.KpiTotals totals = data.getKpiTotals();
-            setStringCell(totalsRow, 4, defaultIfBlank(totals.getLabel(), DEFAULT_TOTALS_LABEL), styles.getTotalsLabelStyle());
-            setDoubleOrBlankCell(totalsRow, 25, totals.getKpi01(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 27, totals.getKpi02(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 29, totals.getKpi03(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 32, totals.getKpi04(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 34, totals.getKpi05(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 36, totals.getKpi06(), styles.getTotalsDecimalStyle());
-            setDoubleOrBlankCell(totalsRow, 39, totals.getKpi07(), styles.getTotalsDecimalStyle());
+            setStringCell(totalsRow, 2, defaultIfBlank(totals.getLabel(), DEFAULT_TOTALS_LABEL), styles.getTotalsLabelStyle());
+            setDoubleOrBlankCell(totalsRow, 22, totals.getKpi1(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 24, totals.getKpi2(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 26, totals.getKpi3(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 29, totals.getKpi4(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 31, totals.getKpi5(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 33, totals.getKpi6(), styles.getTotalsDecimalStyle());
+            setDoubleOrBlankCell(totalsRow, 36, totals.getKpi7(), styles.getTotalsDecimalStyle());
             currentRow++;
         }
 
         // Clean structured Legend Card below totals
-        Row spacerBeforeLegend = sheet.createRow(currentRow++);
-        spacerBeforeLegend.setHeightInPoints(SPACER_ROW_HEIGHT);
+        currentRow++;
 
-        Row legendHeaderRow = sheet.createRow(currentRow++);
-        legendHeaderRow.setHeightInPoints(22f);
-        setMergedStyledCell(sheet, legendHeaderRow, 0, 8, "LEYENDA DE INDICADORES", styles.getLegendHeaderStyle());
+        Row legendRow = sheet.createRow(currentRow);
+        legendRow.setHeightInPoints(54f);
+        var currentCol = 1;
 
         for (KpiGeneralImportReportInput.KpiLegend legend : legends) {
-            Row legendRow = sheet.createRow(currentRow++);
-            legendRow.setHeightInPoints(CARD_ROW_HEIGHT);
-            setMergedStyledCell(sheet, legendRow, 0, 1, safeString(legend.getCode()), styles.getLegendCodeStyle());
-            setMergedStyledCell(sheet, legendRow, 2, 8, safeString(legend.getDescription()), styles.getLegendDescriptionStyle());
+            setMergedStyledCell(sheet, legendRow, currentCol, currentCol + 2, safeString(legend.getCode()) + ": " + safeString(legend.getDescription()), styles.getLegendDescriptionStyle());
+            currentCol += 3;
         }
+
     }
 
     private void buildSummarySheet(
@@ -273,34 +267,34 @@ public class KpiGeneralImportReportExporter {
         // Row 0: Main title spanning B1:N1
         Row mainTitleRow = sheet.createRow(0);
         mainTitleRow.setHeightInPoints(TITLE_ROW_HEIGHT);
-        setMergedStyledCell(sheet, mainTitleRow, 1, 13, defaultIfBlank(data.getSummaryTitle(), DEFAULT_SUMMARY_TITLE), styles.getMainTitleStyle());
+        setMergedStyledCell(sheet, mainTitleRow, 1, 14, defaultIfBlank(data.getSummaryTitle(), DEFAULT_SUMMARY_TITLE), styles.getMainTitleStyle());
 
         Row spacerRow = sheet.createRow(1);
         spacerRow.setHeightInPoints(SPACER_ROW_HEIGHT);
 
         // Row 2: Section titles for the 3 parallel tables
-        Row sectionTitleRow = sheet.createRow(2);
+        Row sectionTitleRow = sheet.createRow(3);
         sectionTitleRow.setHeightInPoints(SECTION_TITLE_ROW_HEIGHT);
-        setMergedStyledCell(sheet, sectionTitleRow, 1, 4, "Cantidad de despachos por aduanas", styles.getSectionTitleStyle());
+        setMergedStyledCell(sheet, sectionTitleRow, 1, 4, "Cantidad de Despachos por Aduanas", styles.getSectionTitleStyle());
         setMergedStyledCell(sheet, sectionTitleRow, 7, 8, "Leyenda", styles.getSectionTitleStyle());
-        setMergedStyledCell(sheet, sectionTitleRow, 10, 13, "Resumen de Indicadores", styles.getSectionTitleStyle());
+        setMergedStyledCell(sheet, sectionTitleRow, 11, 14, "Resumen de Indicadores", styles.getSectionTitleStyle());
 
         // Row 3: Table headers for the 3 parallel tables
-        Row headerRow = sheet.createRow(3);
+        Row headerRow = sheet.createRow(4);
         headerRow.setHeightInPoints(SUMMARY_HEADER_ROW_HEIGHT);
         // Table 1 (B:E)
-        setStringCell(headerRow, 1, "CÓDIGO", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 1, "CODIGO", styles.getTableHeaderStyle());
         setStringCell(headerRow, 2, "ADUANA", styles.getTableHeaderStyle());
         setStringCell(headerRow, 3, "CANTIDAD", styles.getTableHeaderStyle());
         setStringCell(headerRow, 4, "PORCENTAJE", styles.getTableHeaderStyle());
         // Table 2 (H:I)
         setStringCell(headerRow, 7, "INDICADOR", styles.getTableHeaderStyle());
-        setStringCell(headerRow, 8, "DESCRIPCIÓN", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 8, "DESCRIPCION", styles.getTableHeaderStyle());
         // Table 3 (K:N)
-        setStringCell(headerRow, 10, "INDICADOR", styles.getTableHeaderStyle());
-        setStringCell(headerRow, 11, "DÍAS ÚTILES", styles.getTableHeaderStyle());
-        setStringCell(headerRow, 12, "DÍAS ACUMULADOS", styles.getTableHeaderStyle());
-        setStringCell(headerRow, 13, "PORCENTAJE", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 11, "INDICADOR", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 12, "DIAS UTILES", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 13, "DIAS ACUMULADOS", styles.getTableHeaderStyle());
+        setStringCell(headerRow, 14, "PORCENTAJE", styles.getTableHeaderStyle());
 
         List<KpiGeneralImportReportInput.CustomsDispatchRow> dispatches = safeList(data.getCustomsDispatches());
         List<KpiGeneralImportReportInput.KpiSummaryRow> summaryRows = safeList(data.getKpiSummaryRows());
@@ -311,7 +305,7 @@ public class KpiGeneralImportReportExporter {
         int maxRows = Math.max(table1Rows, Math.max(table2Rows, table3Rows));
 
         for (int i = 0; i < maxRows; i++) {
-            Row row = sheet.createRow(4 + i);
+            Row row = sheet.createRow(5 + i);
             boolean tintRow = (i % 2 == 1);
             boolean isAnyTotalRow = (i == dispatches.size() && data.getCustomsDispatchTotal() != null)
                     || (i == summaryRows.size() && data.getKpiSummaryTotal() != null);
@@ -326,13 +320,13 @@ public class KpiGeneralImportReportExporter {
             // Table 1: Customs Dispatches (B:E)
             if (i < dispatches.size()) {
                 KpiGeneralImportReportInput.CustomsDispatchRow dispatch = dispatches.get(i);
-                setStringCell(row, 1, dispatch.getCode(), centerStyle);
-                setStringCell(row, 2, dispatch.getCustomsName(), textStyle);
+                setStringCell(row, 1, dispatch.getCustomsCode(), centerStyle);
+                setStringCell(row, 2, dispatch.getCustoms(), textStyle);
                 setIntegerOrBlankCell(row, 3, dispatch.getQuantity(), intStyle);
                 setDoubleOrBlankCell(row, 4, dispatch.getPercentage(), percentStyle);
             } else if (i == dispatches.size() && data.getCustomsDispatchTotal() != null) {
                 KpiGeneralImportReportInput.CustomsDispatchTotal total = data.getCustomsDispatchTotal();
-                setStringCell(row, 1, defaultIfBlank(total.getCode(), DEFAULT_DASH), styles.getTotalsCenterStyle());
+                setStringCell(row, 1, "", styles.getTotalsCenterStyle());
                 setStringCell(row, 2, defaultIfBlank(total.getLabel(), DEFAULT_DISPATCH_TOTAL_LABEL), styles.getTotalsTextLeftStyle());
                 setIntegerOrBlankCell(row, 3, total.getQuantity(), styles.getTotalsIntegerStyle());
                 setDoubleOrBlankCell(row, 4, total.getPercentage(), styles.getTotalsPercentStyle());
@@ -348,16 +342,16 @@ public class KpiGeneralImportReportExporter {
             // Table 3: KPI Summary (K:N)
             if (i < summaryRows.size()) {
                 KpiGeneralImportReportInput.KpiSummaryRow summary = summaryRows.get(i);
-                setStringCell(row, 10, summary.getIndicator(), centerStyle);
-                setDoubleOrBlankCell(row, 11, summary.getBusinessDays(), decimalStyle);
-                setDoubleOrBlankCell(row, 12, summary.getAccumulatedDays(), decimalStyle);
-                setDoubleOrBlankCell(row, 13, summary.getPercentage(), percentStyle);
+                setStringCell(row, 11, summary.getKpi(), centerStyle);
+                setDoubleOrBlankCell(row, 12, summary.getBusinessDays(), decimalStyle);
+                setDoubleOrBlankCell(row, 13, summary.getAccumulated(), decimalStyle);
+                setDoubleOrBlankCell(row, 14, summary.getPercentage(), percentStyle);
             } else if (i == summaryRows.size() && data.getKpiSummaryTotal() != null) {
                 KpiGeneralImportReportInput.KpiSummaryTotal total = data.getKpiSummaryTotal();
-                setStringCell(row, 10, defaultIfBlank(total.getLabel(), DEFAULT_SUMMARY_TOTAL_LABEL), styles.getTotalsCenterStyle());
-                setDoubleOrBlankCell(row, 11, total.getBusinessDays(), styles.getTotalsDecimalStyle());
-                setStringCell(row, 12, defaultIfBlank(total.getAccumulatedDays(), DEFAULT_DASH), styles.getTotalsCenterStyle());
-                setDoubleOrBlankCell(row, 13, total.getPercentage(), styles.getTotalsPercentStyle());
+                setStringCell(row, 11, defaultIfBlank(total.getLabel(), DEFAULT_SUMMARY_TOTAL_LABEL), styles.getTotalsCenterStyle());
+                setDoubleOrBlankCell(row, 12, total.getBusinessDays(), styles.getTotalsDecimalStyle());
+                setStringCell(row, 13, null, styles.getTotalsCenterStyle());
+                setDoubleOrBlankCell(row, 14, total.getPercentage(), styles.getTotalsPercentStyle());
             }
         }
     }
@@ -432,6 +426,13 @@ public class KpiGeneralImportReportExporter {
 
     private String defaultIfBlank(String value, String defaultValue) {
         return (value == null || value.isBlank()) ? defaultValue : value;
+    }
+
+    private String toDateFormat(String input) {
+        if (input == null || input.isBlank()) return null;
+
+        LocalDate date = LocalDate.parse(input);
+        return date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
 }

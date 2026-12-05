@@ -46,45 +46,46 @@ public class KpiGeneralImportReportInput {
     @AllArgsConstructor
     public static class KpiRow {
         private Integer item;
-        private String tallyDate;
-        private String customs;
-        private String regimen;
-        private String year;
+        private String customsCode;
+        private String regimenCode;
+        private String yearOrderCreation;
         private String orderNumber;
         private String reference;
+        private String clientCode;
         private String merchandise;
         private String dispatchType;
-        private String cargoType;
+        private String loadType;
         private String container;
-        private String vessel;
+        private String ship;
         private String arrivalDate;
-        private String dischargeEndDate;
-        private String flyerDate;
-        private String previousDate;
+        private String unloadingEndDate;
+        private String tallyDate;
+        private String dispatchSlipDate;
+        private String preInspectionDate;
         private String senasaDate;
-        private String inspectionDate;
-        private String maxStorageDate;
-        private String demurrageLimitDate;
+        private String physicalInspectionDate;
+        private String storageDeadline;
+        private String overstayLimitDate;
         private String regularizationDate;
         private Integer seriesQuantity;
         private String warehouse;
-        private String completeDocumentDate;
-        private String damNumber;
-        private Integer kpi01;
+        private String fullDocsDate;
+        private String damNumberDef;
+        private Integer kpi1;
         private String numberingDate;
-        private Integer kpi02;
+        private Integer kpi2;
         private String cancellationDate;
-        private Integer kpi03;
+        private Integer kpi3;
         private String channel;
         private String releaseDate;
-        private Integer kpi04;
+        private Integer kpi4;
         private String withdrawalDate;
-        private Integer kpi05;
+        private Integer kpi5;
         private String deliveryDate;
-        private Integer kpi06;
+        private Integer kpi6;
         private String invoiceDate;
-        private String currentStatus;
-        private Integer kpi07;
+        private String incidence;
+        private Integer kpi7;
     }
 
     @Getter
@@ -94,13 +95,13 @@ public class KpiGeneralImportReportInput {
     @AllArgsConstructor
     public static class KpiTotals {
         private String label;
-        private Double kpi01;
-        private Double kpi02;
-        private Double kpi03;
-        private Double kpi04;
-        private Double kpi05;
-        private Double kpi06;
-        private Double kpi07;
+        private Double kpi1;
+        private Double kpi2;
+        private Double kpi3;
+        private Double kpi4;
+        private Double kpi5;
+        private Double kpi6;
+        private Double kpi7;
     }
 
     @Getter
@@ -119,8 +120,8 @@ public class KpiGeneralImportReportInput {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class CustomsDispatchRow {
-        private String code;
-        private String customsName;
+        private String customsCode;
+        private String customs;
         private Integer quantity;
         private Double percentage;
     }
@@ -143,9 +144,9 @@ public class KpiGeneralImportReportInput {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class KpiSummaryRow {
-        private String indicator;
+        private String kpi;
         private Double businessDays;
-        private Double accumulatedDays;
+        private Double accumulated;
         private Double percentage;
     }
 
@@ -157,7 +158,7 @@ public class KpiGeneralImportReportInput {
     public static class KpiSummaryTotal {
         private String label;
         private Double businessDays;
-        private String accumulatedDays;
+        private Double accumulated;
         private Double percentage;
     }
 
